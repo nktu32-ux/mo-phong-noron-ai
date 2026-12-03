@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hành Trình Nơ-ron AI Suy Nghĩ — Mô Phỏng Chuyển Động 2D & 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh tiêu đề & chọn cấp độ mô hình -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div>
+          <h1>Hành Trình Nơ-ron AI Suy Nghĩ</h1>
+          <p class="subtitle">Trực quan hóa chuyển động từ 1 nơ-ron đơn giản đến bộ não suy luận đa chuyên gia (2D &amp; 3D)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnMode3D" class="mode-toggle" type="button" title="Chuyển đổi mượt mà giữa sơ đồ phẳng 2D và không gian 3D xoay được">
+          <span class="mode-pill active" data-mode="2d">2D Phẳng</span>
+          <span class="mode-pill" data-mode="3d">3D Không gian</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Đổi giao diện Sáng / Tối">
+          Giao diện: Tối
+        </button>
+      </div>
+    </header>
+
+    <!-- Thanh bước tiến hóa từ đơn giản -> phức tạp -->
+    <nav class="model-stepper" id="modelStepper" aria-label="Chọn mô hình AI từ đơn giản đến phức tạp">
+      <!-- Được sinh tự động từ models.js -->
+    </nav>
+
+    <!-- Khu vực chính: Khung mô phỏng bên trái + Bảng giải thích & Tương tác bên phải -->
+    <main class="workspace">
+      <section class="stage-card">
+        <!-- Thanh công cụ nổi trên khung vẽ -->
+        <div class="stage-overlay-top">
+          <div class="stage-badge">
+            <span class="pulse-dot"></span>
+            <span id="stageLevelBadge">Cấp độ 1 / 6</span>
+            <span class="sep">•</span>
+            <strong id="stageTitle">Perceptron Đơn</strong>
+          </div>
+
+          <div class="camera-bar" id="cameraBar">
+            <button id="btnAutoRotate" class="chip-btn active" type="button" title="Tự động xoay nhẹ góc nhìn trong chế độ 3D">
+              Tự xoay 3D
+            </button>
+            <button id="btnResetCam" class="chip-btn" type="button" title="Đưa góc nhìn và thu phóng về mặc định">
+              Đặt lại góc nhìn
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas dựng hình 2D/3D 60fps -->
+        <canvas id="neuralCanvas"></canvas>
+
+        <!-- Hộp chú thích nổi khi rê chuột vào từng nơ-ron -->
+        <div id="nodeTooltip" class="node-tooltip hidden" role="status" aria-live="polite"></div>
+
+        <!-- Chỉ dẫn thao tác góc dưới khung vẽ -->
+        <div class="stage-overlay-bottom">
+          <div class="playback-controls">
+            <button id="btnPlayPause" class="ctrl-btn primary" type="button">Tạm dừng</button>
+            <button id="btnPulseOnce" class="ctrl-btn" type="button" title="Phát một đợt sóng suy nghĩ mới ngay lập tức">
+              Phát xung mới
+            </button>
+            <label class="speed-control" for="speedSlider">
+              <span>Tốc độ: <strong id="speedLabel">1.0x</strong></span>
+              <input id="speedSlider" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
+            </label>
+          </div>
+
+          <div class="gesture-hint" id="gestureHint">
+            Rê chuột vào nơ-ron để xem vai trò • Bấm <strong>3D Không gian</strong> để xoay 360°
+          </div>
+        </div>
+      </section>
+
+      <!-- Bảng điều khiển tương tác & giải thích dễ hiểu -->
+      <aside class="info-panel">
+        <!-- Phần điều khiển riêng của từng mô hình -->
+        <div class="panel-card interactive-box">
+          <div class="card-header">
+            <h2>Thử tương tác trực tiếp</h2>
+            <span class="tag-accent">Thời gian thực</span>
+          </div>
+          <div id="modelControls" class="controls-container">
+            <!-- Thanh trượt / nút chọn mẫu theo từng mô hình -->
+          </div>
+        </div>
+
+        <!-- Trạng thái tính toán trực tiếp -->
+        <div class="panel-card live-readout" id="liveReadoutCard">
+          <div class="card-header">
+            <h2>Bên trong nơ-ron đang tính gì?</h2>
+          </div>
+          <div id="liveReadout" class="readout-content"></div>
+        </div>
+
+        <!-- Giải thích trực quan từng bước -->
+        <div class="panel-card explanation-box">
+          <div class="card-header">
+            <h2>Giải thích dễ hiểu</h2>
+            <span id="complexityTag" class="tag-muted">Độ phức tạp: Cơ bản</span>
+          </div>
+          <p id="modelSummary" class="summary-text"></p>
+
+          <div class="steps-title">Dòng chảy suy nghĩ diễn ra như thế nào:</div>
+          <ol id="thinkingSteps" class="thinking-steps"></ol>
+
+          <div class="analogy-callout">
+            <strong>Ví dụ đời thường:</strong>
+            <p id="modelAnalogy"></p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="models.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
